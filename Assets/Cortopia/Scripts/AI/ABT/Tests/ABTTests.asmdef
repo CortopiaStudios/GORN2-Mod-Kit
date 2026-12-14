@@ -6,7 +6,8 @@
     "UnityEditor.TestRunner",
     "AsyncBT",
     "UniTask",
-    "Reactivity"
+    "Reactivity",
+    "UniTask.Linq"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

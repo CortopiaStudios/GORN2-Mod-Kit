@@ -17,9 +17,10 @@ The Mod Kit requires the Unity game engine to create and export mods to GORN2.
 3. Use **Mod Tools → Build** to build the mod into a `.zip` file.
 4. Locate the generated `.zip` via the link printed in the [Console window](https://docs.unity3d.com/2022.3/Documentation/Manual/Console.html).
 5. Upload the `.zip` file to your mod page on [GORN2 at Mod.io](https://mod.io/g/gorn-2), making sure to upload it to the correct platform.
-6. Navigate to `[Project]/ServerData/[Platform]/` and zip the output files.
-7. Upload this `.zip` file to your mod page on Mod.io.
-8. Subscribe the mod via the **Modio** menu inside the game.
+6. To support both platforms, switch platform and repeat steps 3–5.
+7. Subscribe the mod via the **Modio** menu inside the game.
+
+> **Don't zip `ServerData/` by hand.** It can contain catalogs from earlier builds, and the game loads whichever catalog it finds first. **Mod Tools → Build** only zips the files from the current build.
 
 ## ⛔ Limitations
 
@@ -74,6 +75,11 @@ The Mod Kit includes many prefabs from the main game. While most do not contain 
 
 Example:  
 Use the `SingleSpawner` component to spawn main game assets using Addressable references.
+
+> **Reference main game assets via Addressable references, not direct references.** If a mod object directly references an asset in `Assets/Cortopia/` (for example a global variable, material or prefab dragged into a field), that asset is copied into your mod. The copy is a separate instance, so changes to it won't affect the rest of the game, and it makes your mod larger. See `Assets/Examples/OverrideGlobalVariables/`.
+
+## 🚀 Running Logic When the Mod Loads  
+Prefabs marked as **Addressable** with the label `Singleton` are instantiated as soon as the mod is loaded and are kept alive across scene changes. Use this for mod-wide logic, such as overriding global variables. See `Assets/Examples/OverrideGlobalVariables/` for an example.
 
 ## 🔀 Overriding Existing Game Assets  
 Mods can override certain game assets. For example, you could replace swords with shovels, swap enemy types like Rokibes with chickens or change the armor sets used in the campaign levels.

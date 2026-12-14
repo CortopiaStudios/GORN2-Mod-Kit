@@ -15,11 +15,31 @@ namespace Editor
 {
     public static class ModTools
     {
-        [MenuItem("CONTEXT/Transform/Cleanup prefab", false, 0)]
+        // Internal tool used when importing main game prefabs into the Mod Kit: strips a prefab down to a stub.
+        // Restricted to prefab assets under Assets/Cortopia/ so it can't wipe a modder's own prefabs.
+        private const string CleanupPrefabRoot = "Assets/Cortopia/";
+
+        [MenuItem("CONTEXT/Transform/Cleanup prefab (Cortopia internal)", true)]
+        public static bool CleanupPrefabValidate(MenuCommand command)
+        {
+            var assetPath = AssetDatabase.GetAssetPath(command.context);
+            return assetPath.StartsWith(CleanupPrefabRoot, StringComparison.Ordinal) &&
+                   assetPath.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase);
+        }
+
+        [MenuItem("CONTEXT/Transform/Cleanup prefab (Cortopia internal)", false, 0)]
         public static void CleanupPrefab(MenuCommand command)
         {
-            // Load the prefab contents into a temporary GameObject
             var assetPath = AssetDatabase.GetAssetPath(command.context);
+            if (!CleanupPrefabValidate(command))
+                return;
+
+            if (!EditorUtility.DisplayDialog("Cleanup prefab",
+                    $"This permanently removes all components (except SpawnerParameter) and all children from\n\n{assetPath}\n\nThis cannot be undone.",
+                    "Cleanup", "Cancel"))
+                return;
+
+            // Load the prefab contents into a temporary GameObject
             var prefabRoot = PrefabUtility.LoadPrefabContents(assetPath);
 
             GameObjectUtility.RemoveMonoBehavioursWithMissingScript(prefabRoot);
